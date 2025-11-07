@@ -28,14 +28,14 @@ public static class Extensions
         builder.AddAIServices();
 
         // HTTP and GRPC client registrations
-        builder.Services.AddGrpcClient<Basket.BasketClient>(o => o.Address = new("http://basket-api"))
+        builder.Services.AddGrpcClient<Basket.BasketClient>(o => o.Address = new("http://localhost:5221"))
             .AddAuthToken();
 
-        builder.Services.AddHttpClient<CatalogService>(o => o.BaseAddress = new("https+http://catalog-api"))
+        builder.Services.AddHttpClient<CatalogService>(o => o.BaseAddress = new("http://localhost:5222"))
             .AddApiVersion(2.0)
             .AddAuthToken();
 
-        builder.Services.AddHttpClient<OrderingService>(o => o.BaseAddress = new("https+http://ordering-api"))
+        builder.Services.AddHttpClient<OrderingService>(o => o.BaseAddress = new("http://localhost:5224"))
             .AddApiVersion(1.0)
             .AddAuthToken();
     }
@@ -73,7 +73,7 @@ public static class Extensions
         {
             options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
             options.Authority = identityUrl;
-            options.SignedOutRedirectUri = callBackUrl;
+            //options.SignedOutRedirectUri = callBackUrl;
             options.ClientId = "webapp";
             options.ClientSecret = "secret";
             options.ResponseType = "code";
@@ -84,6 +84,10 @@ public static class Extensions
             options.Scope.Add("profile");
             options.Scope.Add("orders");
             options.Scope.Add("basket");
+
+            options.CallbackPath = "/signin-oidc";               // 登录回调路径（默认值其实就是这个）
+            options.SignedOutCallbackPath = "/signout-callback-oidc"; // 退出登录回调
+            options.SignedOutRedirectUri = "/";                  // 用户退出后跳回首页
         });
 
         // Blazor auth services
